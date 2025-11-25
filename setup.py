@@ -41,7 +41,7 @@ setup(
     license='Proprietary',
     packages=find_packages(exclude=['tests', '*.tests', '*.tests.*']),
     package_data={ 'gym_tetris': ['_roms/*.nes'] },
-    install_requires=['nes-py @ https://github.com/SniperSlayerss/nes-py@new-gymnasium'],
+    install_requires=['nes-py @ git+https://github.com/SniperSlayerss/nes-py@new-gymnasium'],
     entry_points={
         'console_scripts': [
             'gym_tetris = gym_tetris._app.cli:main',
