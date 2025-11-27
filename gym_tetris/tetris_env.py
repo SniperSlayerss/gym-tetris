@@ -1,6 +1,7 @@
 """An OpenAI Gym environment for Tetris."""
 import os
 from nes_py import NESEnv
+import numpy as np
 
 
 # the directory that houses this module
@@ -47,6 +48,7 @@ class TetrisEnv(NESEnv):
         reward_lines: bool = True,
         penalize_height: bool = True,
         deterministic: bool = False,
+        render_mode: str = None,
     ) -> None:
         """
         Initialize a new Tetris environment.
@@ -70,6 +72,7 @@ class TetrisEnv(NESEnv):
         self._current_lines = 0
         self._penalize_height = penalize_height
         self._current_height = 0
+        self.render_mode = render_mode
         self.deterministic = True  # Always use a deterministic starting point.
         # reset the emulator, skip the start screen, and backup the state
         self.reset()
@@ -99,8 +102,8 @@ class TetrisEnv(NESEnv):
         # iterate over the addresses to accumulate
         value = 0
         for idx, ram_idx in enumerate(iterator):
-            value += 10**(2 * idx + 1) * (self.ram[ram_idx] >> 4)
-            value += 10**(2 * idx) * (0x0F & self.ram[ram_idx])
+            value += 10**(2 * idx + 1) * (int(self.ram[ram_idx]) >> 4)
+            value += 10**(2 * idx) * (0x0F & int(self.ram[ram_idx]))
 
         return value
 
@@ -110,7 +113,7 @@ class TetrisEnv(NESEnv):
     def _current_piece(self):
         """Return the current piece."""
         try:
-            return _PIECE_ORIENTATION_TABLE[self.ram[0x0042]]
+            return _PIECE_ORIENTATION_TABLE[int(self.ram[0x0042])]
         except IndexError:
             return None
 
@@ -122,7 +125,7 @@ class TetrisEnv(NESEnv):
     @property
     def _lines_being_cleared(self):
         """Return the number of cleared lines."""
-        return self.ram[0x0056]
+        return int(self.ram[0x0056])
 
     @property
     def _score(self):
@@ -146,7 +149,7 @@ class TetrisEnv(NESEnv):
     def _next_piece(self):
         """Return the current piece."""
         try:
-            return _PIECE_ORIENTATION_TABLE[self.ram[0x00BF]]
+            return _PIECE_ORIENTATION_TABLE[int(self.ram[0x00BF])]
         except IndexError:
             return None
 
@@ -166,7 +169,7 @@ class TetrisEnv(NESEnv):
     @property
     def _board(self):
         """Return the Tetris board from NES RAM."""
-        return self.ram[0x0400:0x04C8].reshape((20, 10)).copy()
+        return np.array(self.ram[0x0400:0x04C8], dtype=np.uint8).reshape((20, 10))
 
     @property
     def _board_height(self):
@@ -189,7 +192,7 @@ class TetrisEnv(NESEnv):
             seed = self.np_random.randint(0, 255), self.np_random.randint(0, 255)
         # seed = self.np_random.randint(0, 255), self.np_random.randint(0, 255)
         # skip garbage screens
-        while self.ram[0x00C0] in {0, 1, 2, 3}:
+        while int(self.ram[0x00C0]) in {0, 1, 2, 3}:
             # seed the random number generator
             self.ram[0x0017:0x0019] = seed
             self._frame_advance(8)

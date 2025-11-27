@@ -1,12 +1,12 @@
-"""A script for registering environments with gym."""
-import gym
+"""A script for registering environments with gymnasium."""
+import gymnasium as gym
 
 
 # register for game mode A and B
 for mode in {'A', 'B'}:
     b_type = mode == 'B'
     # v0: reward score
-    gym.envs.registration.register(
+    gym.register(
         id='Tetris{}-v0'.format(mode),
         entry_point='gym_tetris:TetrisEnv',
         kwargs={
@@ -18,7 +18,7 @@ for mode in {'A', 'B'}:
         nondeterministic=True,
     )
     # v1: reward lines
-    gym.envs.registration.register(
+    gym.register(
         id='Tetris{}-v1'.format(mode),
         entry_point='gym_tetris:TetrisEnv',
         kwargs={
@@ -30,7 +30,7 @@ for mode in {'A', 'B'}:
         nondeterministic=True,
     )
     # v2: reward score, penalize height
-    gym.envs.registration.register(
+    gym.register(
         id='Tetris{}-v2'.format(mode),
         entry_point='gym_tetris:TetrisEnv',
         kwargs={
@@ -42,7 +42,7 @@ for mode in {'A', 'B'}:
         nondeterministic=True,
     )
     # v3: reward lines, penalize height
-    gym.envs.registration.register(
+    gym.register(
         id='Tetris{}-v3'.format(mode),
         entry_point='gym_tetris:TetrisEnv',
         kwargs={
